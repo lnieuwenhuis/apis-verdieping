@@ -1,0 +1,165 @@
+// RPC API service functions using Hono client
+import type { 
+  Author, 
+  Category, 
+  Post, 
+  AuthPayload, 
+  LoginInput, 
+  RegisterInput, 
+  CreatePostInput, 
+  UpdatePostInput 
+} from '../types';
+
+const RPC_BASE_URL = 'http://localhost:3001';
+
+// Helper function to get auth headers
+const getAuthHeaders = (): Record<string, string> => {
+  const token = localStorage.getItem('token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+// Helper function to make RPC requests
+const rpcRequest = async (endpoint: string, options: RequestInit = {}): Promise<Response> => {
+  const url = `${RPC_BASE_URL}${endpoint}`;
+  const authHeaders = getAuthHeaders();
+  
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...authHeaders,
+    ...(options.headers as Record<string, string> || {}),
+  };
+  
+  const response = await fetch(url, {
+    ...options,
+    headers,
+  });
+  return response;
+};
+
+// Helper function to handle API responses
+const handleRpcResponse = async (response: Response) => {
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ message: 'Network error' }));
+    throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+  }
+  return response.json();
+};
+
+// Authentication API
+export const rpcLogin = async (input: LoginInput): Promise<AuthPayload> => {
+  const response = await rpcRequest('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return handleRpcResponse(response);
+};
+
+export const rpcRegister = async (input: RegisterInput): Promise<AuthPayload> => {
+  const response = await rpcRequest('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return handleRpcResponse(response);
+};
+
+// Posts API
+export const rpcGetPosts = async (): Promise<Post[]> => {
+  const response = await rpcRequest('/posts');
+  return handleRpcResponse(response);
+};
+
+export const rpcGetPost = async (slug: string): Promise<Post> => {
+  const response = await rpcRequest(`/posts/${slug}`);
+  return handleRpcResponse(response);
+};
+
+export const rpcCreatePost = async (input: CreatePostInput): Promise<Post> => {
+  const response = await rpcRequest('/posts', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return handleRpcResponse(response);
+};
+
+export const rpcUpdatePost = async (input: UpdatePostInput): Promise<Post> => {
+  const response = await rpcRequest(`/posts/${input.id}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+  return handleRpcResponse(response);
+};
+
+export const rpcDeletePost = async (id: string): Promise<{ success: boolean }> => {
+  const response = await rpcRequest(`/posts/${id}`, {
+    method: 'DELETE',
+  });
+  return handleRpcResponse(response);
+};
+
+// Authors API
+export const rpcGetAuthors = async (): Promise<Author[]> => {
+  const response = await rpcRequest('/authors');
+  return handleRpcResponse(response);
+};
+
+export const rpcGetAuthor = async (id: string): Promise<Author> => {
+  const response = await rpcRequest(`/authors/${id}`);
+  return handleRpcResponse(response);
+};
+
+export const rpcCreateAuthor = async (input: { name: string; email: string; bio?: string; role: string }): Promise<Author> => {
+  const response = await rpcRequest('/authors', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return handleRpcResponse(response);
+};
+
+export const rpcUpdateAuthor = async (id: string, input: { name?: string; email?: string; bio?: string; role?: string }): Promise<Author> => {
+  const response = await rpcRequest(`/authors/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+  return handleRpcResponse(response);
+};
+
+export const rpcDeleteAuthor = async (id: string): Promise<{ success: boolean }> => {
+  const response = await rpcRequest(`/authors/${id}`, {
+    method: 'DELETE',
+  });
+  return handleRpcResponse(response);
+};
+
+// Categories API
+export const rpcGetCategories = async (): Promise<Category[]> => {
+  const response = await rpcRequest('/categories');
+  return handleRpcResponse(response);
+};
+
+export const rpcGetCategory = async (id: string): Promise<Category> => {
+  const response = await rpcRequest(`/categories/${id}`);
+  return handleRpcResponse(response);
+};
+
+export const rpcCreateCategory = async (input: { name: string; description?: string }): Promise<Category> => {
+  const response = await rpcRequest('/categories', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return handleRpcResponse(response);
+};
+
+export const rpcUpdateCategory = async (id: string, input: { name?: string; description?: string }): Promise<Category> => {
+  const response = await rpcRequest(`/categories/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+  return handleRpcResponse(response);
+};
+
+export const rpcDeleteCategory = async (id: string): Promise<{ success: boolean }> => {
+  const response = await rpcRequest(`/categories/${id}`, {
+    method: 'DELETE',
+  });
+  return handleRpcResponse(response);
+};

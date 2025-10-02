@@ -1,0 +1,103 @@
+version: '3.8'
+
+services:
+  # Shared PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: apis-postgres
+    environment:
+      POSTGRES_DB: apis_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Go GraphQL Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: apis-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=postgres://postgres:password@postgres:5432/apis_db?sslmode=disable
+      - PORT=8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    working_dir: /app
+
+  # Hono RPC Backend
+  hono-backend:
+    build:
+      context: ./hono-backend
+      dockerfile: Dockerfile
+    container_name: apis-hono-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgres://postgres:password@postgres:5432/apis_db?sslmode=disable
+      - PORT=3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./hono-backend:/app
+    working_dir: /app
+
+  # Hono REST Backend
+  hono-rest-backend:
+    build:
+      context: ./hono-rest-backend
+      dockerfile: Dockerfile
+    container_name: apis-hono-rest-backend
+    ports:
+      - "3001:3001"
+    environment:
+      - DATABASE_URL=postgres://postgres:password@postgres:5432/apis_db?sslmode=disable
+      - PORT=3001
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./hono-rest-backend:/app
+    working_dir: /app
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: apis-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_GRAPHQL_URL=http://localhost:8080/graphql
+      - VITE_REST_URL=http://localhost:3001
+      - VITE_RPC_URL=http://localhost:3000
+    depends_on:
+      - backend
+      - hono-backend
+      - hono-rest-backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    working_dir: /app
+
+volumes:
+  postgres_data:
+
+networks:
+  default:
+    name: apis-network
