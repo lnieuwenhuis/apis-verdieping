@@ -13,9 +13,16 @@ class Database {
 
   // Execute a query and return the result
   async query(text: string, params: any[] = []): Promise<any> {
+    // Convert '?' placeholders to PostgreSQL-style $1, $2, ... for compatibility
+    const transformedText = params.length
+      ? text.replace(/\?/g, (() => {
+          let i = 0;
+          return () => `$${++i}`;
+        })())
+      : text;
     const client = await this.pool.connect();
     try {
-      const result = await client.query(text, params);
+      const result = await client.query(transformedText, params);
       return result;
     } finally {
       client.release();

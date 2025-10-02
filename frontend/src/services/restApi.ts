@@ -10,7 +10,8 @@ import type {
   UpdatePostInput 
 } from '../types';
 
-const REST_API_BASE_URL = 'http://localhost:3002';
+// Use Vite env and align with backend /api prefix
+const REST_API_BASE_URL = `${import.meta.env.VITE_REST_URL}/api`;
 
 // Helper function to get auth headers
 const getAuthHeaders = () => {
@@ -56,14 +57,92 @@ export const restApi = {
     const response = await fetch(`${REST_API_BASE_URL}/posts`, {
       headers: getAuthHeaders(),
     });
-    return handleResponse(response);
+    const data = await handleResponse(response);
+    const list = Array.isArray(data) ? data : (data.posts ?? []);
+    // Normalize to frontend Post type
+    return list.map((raw: any) => ({
+      id: String(raw.id),
+      title: raw.title,
+      content: raw.content,
+      slug: raw.slug ?? '',
+      excerpt: raw.excerpt ?? raw.description ?? '',
+      description: raw.description ?? raw.excerpt ?? '',
+      published: Boolean(raw.published),
+      createdAt: raw.created_at ?? raw.createdAt ?? '',
+      updatedAt: raw.updated_at ?? raw.updatedAt ?? '',
+      author: raw.author ? {
+        id: String(raw.author.id),
+        name: raw.author.name,
+        email: raw.author.email ?? '',
+        createdAt: raw.author.created_at ?? raw.author.createdAt ?? '',
+      } : {
+        id: '', name: '', email: '', createdAt: ''
+      },
+      // REST may return single category; wrap into categories[]
+      categories: Array.isArray(raw.categories) ? raw.categories.map((c: any) => ({
+        id: String(c.id),
+        name: c.name,
+        slug: c.slug ?? '',
+        createdAt: c.created_at ?? c.createdAt ?? ''
+      })) : (raw.category ? [{
+        id: String(raw.category.id),
+        name: raw.category.name,
+        slug: raw.category.slug ?? '',
+        createdAt: raw.category.created_at ?? raw.category.createdAt ?? ''
+      }] : []),
+      // Keep optional single category for backward compatibility
+      category: raw.category ? {
+        id: String(raw.category.id),
+        name: raw.category.name,
+        slug: raw.category.slug ?? '',
+        createdAt: raw.category.created_at ?? raw.category.createdAt ?? ''
+      } : undefined,
+    }));
   },
 
   async getPost(slug: string): Promise<Post> {
-    const response = await fetch(`${REST_API_BASE_URL}/posts/${slug}`, {
+    // Align with backend route that returns { post: ... }
+    const response = await fetch(`${REST_API_BASE_URL}/posts/slug/${slug}`, {
       headers: getAuthHeaders(),
     });
-    return handleResponse(response);
+    const data = await handleResponse(response);
+    const raw = (data.post ?? data);
+    return {
+      id: String(raw.id),
+      title: raw.title,
+      content: raw.content,
+      slug: raw.slug ?? '',
+      excerpt: raw.excerpt ?? raw.description ?? '',
+      description: raw.description ?? raw.excerpt ?? '',
+      published: Boolean(raw.published),
+      createdAt: raw.created_at ?? raw.createdAt ?? '',
+      updatedAt: raw.updated_at ?? raw.updatedAt ?? '',
+      author: raw.author ? {
+        id: String(raw.author.id),
+        name: raw.author.name,
+        email: raw.author.email ?? '',
+        createdAt: raw.author.created_at ?? raw.author.createdAt ?? '',
+      } : {
+        id: '', name: '', email: '', createdAt: ''
+      },
+      categories: Array.isArray(raw.categories) ? raw.categories.map((c: any) => ({
+        id: String(c.id),
+        name: c.name,
+        slug: c.slug ?? '',
+        createdAt: c.created_at ?? c.createdAt ?? ''
+      })) : (raw.category ? [{
+        id: String(raw.category.id),
+        name: raw.category.name,
+        slug: raw.category.slug ?? '',
+        createdAt: raw.category.created_at ?? raw.category.createdAt ?? ''
+      }] : []),
+      category: raw.category ? {
+        id: String(raw.category.id),
+        name: raw.category.name,
+        slug: raw.category.slug ?? '',
+        createdAt: raw.category.created_at ?? raw.category.createdAt ?? ''
+      } : undefined,
+    };
   },
 
   async createPost(input: CreatePostInput): Promise<Post> {

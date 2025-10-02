@@ -28,5 +28,5 @@ COPY --from=builder /app/main .
 # Expose port
 EXPOSE 8080
 
-# Command to run
-CMD ["./main"]
+# Command to run the built binary (absolute path, unaffected by working_dir)
+CMD ["/root/main"]

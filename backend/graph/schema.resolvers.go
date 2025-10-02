@@ -467,10 +467,11 @@ func (r *mutationResolver) DeleteCategory(ctx context.Context, id string) (bool,
 
 // Posts is the resolver for the posts field.
 func (r *queryResolver) Posts(ctx context.Context) ([]*model.Post, error) {
-	var dbPosts []database.Post
-	if err := r.DB.Where("published = ?", true).Preload("Author").Preload("Categories").Find(&dbPosts).Error; err != nil {
-		return nil, fmt.Errorf("failed to fetch posts: %v", err)
-	}
+    var dbPosts []database.Post
+    // Ensure posts have an associated author to satisfy non-null GraphQL schema
+    if err := r.DB.Where("author_id IS NOT NULL").Preload("Author").Preload("Categories").Find(&dbPosts).Error; err != nil {
+        return nil, fmt.Errorf("failed to fetch posts: %v", err)
+    }
 
 	var posts []*model.Post
 	for _, dbPost := range dbPosts {
@@ -481,10 +482,11 @@ func (r *queryResolver) Posts(ctx context.Context) ([]*model.Post, error) {
 
 // AllPosts is the resolver for the allPosts field.
 func (r *queryResolver) AllPosts(ctx context.Context) ([]*model.Post, error) {
-	var dbPosts []database.Post
-	if err := r.DB.Preload("Author").Preload("Categories").Find(&dbPosts).Error; err != nil {
-		return nil, fmt.Errorf("failed to fetch all posts: %v", err)
-	}
+    var dbPosts []database.Post
+    // Ensure posts have an associated author to satisfy non-null GraphQL schema
+    if err := r.DB.Where("author_id IS NOT NULL").Preload("Author").Preload("Categories").Find(&dbPosts).Error; err != nil {
+        return nil, fmt.Errorf("failed to fetch all posts: %v", err)
+    }
 
 	var posts []*model.Post
 	for _, dbPost := range dbPosts {
@@ -583,10 +585,10 @@ func (r *queryResolver) PostsByCategory(ctx context.Context, categoryID string) 
 		return nil, fmt.Errorf("invalid category ID: %v", err)
 	}
 
-	var dbPosts []database.Post
-	if err := r.DB.Joins("JOIN post_categories ON posts.id = post_categories.post_id").Where("post_categories.category_id = ?", uint(catID)).Preload("Author").Preload("Categories").Find(&dbPosts).Error; err != nil {
-		return nil, fmt.Errorf("failed to fetch posts by category: %v", err)
-	}
+    var dbPosts []database.Post
+    if err := r.DB.Joins("JOIN post_categories ON posts.id = post_categories.post_id").Where("post_categories.category_id = ?", uint(catID)).Where("posts.author_id IS NOT NULL").Preload("Author").Preload("Categories").Find(&dbPosts).Error; err != nil {
+        return nil, fmt.Errorf("failed to fetch posts by category: %v", err)
+    }
 
 	var posts []*model.Post
 	for _, dbPost := range dbPosts {

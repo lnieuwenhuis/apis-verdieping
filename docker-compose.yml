@@ -54,6 +54,7 @@ services:
         condition: service_healthy
     volumes:
       - ./hono-backend:/app
+      - /app/node_modules
     working_dir: /app
 
   # Hono REST Backend
@@ -72,6 +73,7 @@ services:
         condition: service_healthy
     volumes:
       - ./hono-rest-backend:/app
+      - /app/node_modules
     working_dir: /app
 
   # React Frontend
@@ -83,7 +85,7 @@ services:
     ports:
       - "5173:5173"
     environment:
-      - VITE_GRAPHQL_URL=http://localhost:8080/graphql
+      - VITE_GRAPHQL_URL=http://localhost:8080/query
       - VITE_REST_URL=http://localhost:3001
       - VITE_RPC_URL=http://localhost:3000
     depends_on:

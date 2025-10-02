@@ -334,11 +334,17 @@ export const useLogin = () => {
       if (apiMode === 'graphql') {
         const { data } = await graphqlLogin({ variables: { input } });
         if (!data?.login) throw new Error('Login failed');
+        // Persist token for all API modes
+        localStorage.setItem('authToken', data.login.token);
         return data.login;
       } else if (apiMode === 'rest') {
-        return await restApi.login(input);
+        const payload = await restApi.login(input);
+        localStorage.setItem('authToken', payload.token);
+        return payload;
       } else {
-        return await rpcApi.rpcLogin(input);
+        const payload = await rpcApi.rpcLogin(input);
+        localStorage.setItem('authToken', payload.token);
+        return payload;
       }
     } finally {
       setLoading(false);
@@ -359,11 +365,16 @@ export const useRegister = () => {
       if (apiMode === 'graphql') {
         const { data } = await graphqlRegister({ variables: { input } });
         if (!data?.register) throw new Error('Registration failed');
+        localStorage.setItem('authToken', data.register.token);
         return data.register;
       } else if (apiMode === 'rest') {
-        return await restApi.register(input);
+        const payload = await restApi.register(input);
+        localStorage.setItem('authToken', payload.token);
+        return payload;
       } else {
-        return await rpcApi.rpcRegister(input);
+        const payload = await rpcApi.rpcRegister(input);
+        localStorage.setItem('authToken', payload.token);
+        return payload;
       }
     } finally {
       setLoading(false);

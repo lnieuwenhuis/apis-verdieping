@@ -10,11 +10,13 @@ import type {
   UpdatePostInput 
 } from '../types';
 
-const RPC_BASE_URL = 'http://localhost:3001';
+// Use Vite env and align with backend /api prefix
+const RPC_BASE_URL = `${import.meta.env.VITE_RPC_URL}/api`;
 
 // Helper function to get auth headers
 const getAuthHeaders = (): Record<string, string> => {
-  const token = localStorage.getItem('token');
+  // Unify token key across implementations
+  const token = localStorage.getItem('authToken');
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -65,12 +67,64 @@ export const rpcRegister = async (input: RegisterInput): Promise<AuthPayload> =>
 // Posts API
 export const rpcGetPosts = async (): Promise<Post[]> => {
   const response = await rpcRequest('/posts');
-  return handleRpcResponse(response);
+  const data = await handleRpcResponse(response);
+  const list = Array.isArray(data) ? data : (data.posts ?? []);
+  // Normalize to frontend Post type
+  return list.map((raw: any) => ({
+    id: String(raw.id),
+    title: raw.title,
+    content: raw.content,
+    slug: raw.slug ?? '',
+    description: raw.description ?? raw.excerpt ?? '',
+    excerpt: raw.excerpt ?? raw.description ?? '',
+    published: Boolean(raw.published),
+    createdAt: raw.created_at ?? raw.createdAt ?? '',
+    updatedAt: raw.updated_at ?? raw.updatedAt ?? '',
+    author: raw.author ? {
+      id: String(raw.author.id),
+      name: raw.author.name,
+      email: raw.author.email ?? '',
+      createdAt: raw.author.created_at ?? raw.author.createdAt ?? ''
+    } : { id: '', name: '', email: '', createdAt: '' },
+    categories: Array.isArray(raw.categories) ? raw.categories.map((c: any) => ({
+      id: String(c.id),
+      name: c.name,
+      slug: c.slug ?? '',
+      createdAt: c.created_at ?? c.createdAt ?? ''
+    })) : [],
+    category: undefined,
+  }));
 };
 
 export const rpcGetPost = async (slug: string): Promise<Post> => {
-  const response = await rpcRequest(`/posts/${slug}`);
-  return handleRpcResponse(response);
+  // Align with backend route that returns the post object
+  const response = await rpcRequest(`/postBySlug/${slug}`);
+  const data = await handleRpcResponse(response);
+  const raw = (data.post ?? data);
+  return {
+    id: String(raw.id),
+    title: raw.title,
+    content: raw.content,
+    slug: raw.slug ?? '',
+    description: raw.description ?? raw.excerpt ?? '',
+    excerpt: raw.excerpt ?? raw.description ?? '',
+    published: Boolean(raw.published),
+    createdAt: raw.created_at ?? raw.createdAt ?? '',
+    updatedAt: raw.updated_at ?? raw.updatedAt ?? '',
+    author: raw.author ? {
+      id: String(raw.author.id),
+      name: raw.author.name,
+      email: raw.author.email ?? '',
+      createdAt: raw.author.created_at ?? raw.author.createdAt ?? ''
+    } : { id: '', name: '', email: '', createdAt: '' },
+    categories: Array.isArray(raw.categories) ? raw.categories.map((c: any) => ({
+      id: String(c.id),
+      name: c.name,
+      slug: c.slug ?? '',
+      createdAt: c.created_at ?? c.createdAt ?? ''
+    })) : [],
+    category: undefined,
+  };
 };
 
 export const rpcCreatePost = async (input: CreatePostInput): Promise<Post> => {

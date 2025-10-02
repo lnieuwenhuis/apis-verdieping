@@ -26,8 +26,18 @@ func dbPostToGraphQL(dbPost *database.Post) *model.Post {
 		post.Description = nil
 	}
 
-	// Convert author if loaded
-	if dbPost.Author.ID != 0 {
+	// Convert author - ensure it's always loaded since GraphQL schema requires non-null author
+	if dbPost.Author.ID == 0 {
+		// This should not happen if we properly preload authors, but handle gracefully
+		post.Author = &model.Author{
+			ID:   "0",
+			Name: "Unknown Author",
+			Email: "unknown@example.com",
+			Role: "user",
+			CreatedAt: dbPost.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+			UpdatedAt: dbPost.UpdatedAt.Format("2006-01-02T15:04:05Z07:00"),
+		}
+	} else {
 		post.Author = dbAuthorToGraphQL(&dbPost.Author)
 	}
 

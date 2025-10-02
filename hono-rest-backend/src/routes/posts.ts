@@ -42,31 +42,20 @@ posts.get('/', optionalAuthMiddleware, async (c) => {
         p.*,
         a.name as author_name,
         a.email as author_email,
-        a.bio as author_bio,
-        a.role as author_role,
         a.created_at as author_created_at,
         a.updated_at as author_updated_at,
         c.name as category_name,
-        c.description as category_description,
         c.created_at as category_created_at,
         c.updated_at as category_updated_at
       FROM posts p
-      JOIN authors a ON p.author_id = a.id
+      JOIN users a ON p.author_id = a.id
       JOIN categories c ON p.category_id = c.id
     `;
 
     const params: any[] = [];
     const conditions: string[] = [];
 
-    // If not authenticated or not admin, only show published posts
-    if (!author || author.role !== 'admin') {
-      conditions.push('p.published = 1');
-    }
-
-    if (published !== undefined) {
-      conditions.push('p.published = ?');
-      params.push(published === 'true' ? 1 : 0);
-    }
+    // Published filtering removed to match DB schema (no published column)
 
     if (category) {
       conditions.push('c.name = ?');
@@ -91,6 +80,7 @@ posts.get('/', optionalAuthMiddleware, async (c) => {
       id: row.id,
       title: row.title,
       content: row.content,
+      slug: row.slug,
       excerpt: row.excerpt,
       author_id: row.author_id,
       category_id: row.category_id,
@@ -101,15 +91,13 @@ posts.get('/', optionalAuthMiddleware, async (c) => {
         id: row.author_id,
         name: row.author_name,
         email: row.author_email,
-        bio: row.author_bio,
-        role: row.author_role,
+        role: 'author',
         created_at: row.author_created_at,
         updated_at: row.author_updated_at
       },
       category: {
         id: row.category_id,
         name: row.category_name,
-        description: row.category_description,
         created_at: row.category_created_at,
         updated_at: row.category_updated_at
       }
@@ -134,26 +122,20 @@ posts.get('/slug/:slug', optionalAuthMiddleware, async (c) => {
         p.*,
         a.name as author_name,
         a.email as author_email,
-        a.bio as author_bio,
-        a.role as author_role,
         a.created_at as author_created_at,
         a.updated_at as author_updated_at,
         c.name as category_name,
-        c.description as category_description,
         c.created_at as category_created_at,
         c.updated_at as category_updated_at
       FROM posts p
-      JOIN authors a ON p.author_id = a.id
+      JOIN users a ON p.author_id = a.id
       JOIN categories c ON p.category_id = c.id
       WHERE p.slug = ?
     `;
 
     const params = [slug];
 
-    // If not authenticated or not admin, only show published posts
-    if (!author || author.role !== 'admin') {
-      query += ' AND p.published = 1';
-    }
+    // Published filtering removed to match DB schema
 
     const row = await db.get(query, params);
 
@@ -165,6 +147,7 @@ posts.get('/slug/:slug', optionalAuthMiddleware, async (c) => {
       id: row.id,
       title: row.title,
       content: row.content,
+      slug: row.slug,
       excerpt: row.excerpt,
       author_id: row.author_id,
       category_id: row.category_id,
@@ -175,15 +158,13 @@ posts.get('/slug/:slug', optionalAuthMiddleware, async (c) => {
         id: row.author_id,
         name: row.author_name,
         email: row.author_email,
-        bio: row.author_bio,
-        role: row.author_role,
+        role: 'author',
         created_at: row.author_created_at,
         updated_at: row.author_updated_at
       },
       category: {
         id: row.category_id,
         name: row.category_name,
-        description: row.category_description,
         created_at: row.category_created_at,
         updated_at: row.category_updated_at
       }
@@ -212,26 +193,20 @@ posts.get('/:id', optionalAuthMiddleware, async (c) => {
         p.*,
         a.name as author_name,
         a.email as author_email,
-        a.bio as author_bio,
-        a.role as author_role,
         a.created_at as author_created_at,
         a.updated_at as author_updated_at,
         c.name as category_name,
-        c.description as category_description,
         c.created_at as category_created_at,
         c.updated_at as category_updated_at
       FROM posts p
-      JOIN authors a ON p.author_id = a.id
+      JOIN users a ON p.author_id = a.id
       JOIN categories c ON p.category_id = c.id
       WHERE p.id = ?
     `;
 
     const params = [id];
 
-    // If not authenticated or not admin, only show published posts
-    if (!author || author.role !== 'admin') {
-      query += ' AND p.published = 1';
-    }
+    // Published filtering removed to match DB schema
 
     const row = await db.get(query, params);
 
@@ -253,15 +228,13 @@ posts.get('/:id', optionalAuthMiddleware, async (c) => {
         id: row.author_id,
         name: row.author_name,
         email: row.author_email,
-        bio: row.author_bio,
-        role: row.author_role,
+        role: 'author',
         created_at: row.author_created_at,
         updated_at: row.author_updated_at
       },
       category: {
         id: row.category_id,
         name: row.category_name,
-        description: row.category_description,
         created_at: row.category_created_at,
         updated_at: row.category_updated_at
       }

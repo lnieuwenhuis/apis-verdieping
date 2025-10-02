@@ -12,9 +12,9 @@ const authLink = setContext((_, { headers }) => {
   };
 });
 
-// Create HTTP link
+// Create HTTP link using Vite env (docker-compose sets VITE_GRAPHQL_URL)
 const httpLink = new HttpLink({
-  uri: 'http://localhost:8080/query', // Go GraphQL server endpoint
+  uri: import.meta.env.VITE_GRAPHQL_URL || 'http://localhost:8080/query',
 });
 
 // Create Apollo Client instance configured for Go GraphQL backend

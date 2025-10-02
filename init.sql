@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE TABLE IF NOT EXISTS posts (
     id SERIAL PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) UNIQUE NOT NULL,
     content TEXT NOT NULL,
     excerpt TEXT,
     author_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
@@ -54,12 +55,12 @@ INSERT INTO categories (name, slug) VALUES
     ('API Design', 'api-design')
 ON CONFLICT (slug) DO NOTHING;
 
-INSERT INTO posts (title, content, excerpt, author_id, category_id) VALUES 
-    ('Introduction to GraphQL', 'GraphQL is a query language for APIs and a runtime for fulfilling those queries with your existing data.', 'Learn the basics of GraphQL and how it differs from REST APIs.', 1, 1),
-    ('Building REST APIs with Node.js', 'REST APIs are a fundamental part of modern web development. This post covers best practices for building them.', 'A comprehensive guide to creating robust REST APIs.', 2, 2),
-    ('RPC vs REST vs GraphQL', 'Understanding the differences between RPC, REST, and GraphQL can help you choose the right approach for your project.', 'Compare different API paradigms and their use cases.', 3, 5),
-    ('Database Design Principles', 'Good database design is crucial for application performance and maintainability.', 'Essential principles for designing efficient databases.', 1, 4),
-    ('Modern Frontend Development', 'Frontend development has evolved significantly with frameworks like React, Vue, and Angular.', 'Explore modern frontend development practices.', 2, 3)
+INSERT INTO posts (title, slug, content, excerpt, author_id, category_id) VALUES 
+    ('Introduction to GraphQL', 'introduction-to-graphql', 'GraphQL is a query language for APIs and a runtime for fulfilling those queries with your existing data.', 'Learn the basics of GraphQL and how it differs from REST APIs.', 1, 1),
+    ('Building REST APIs with Node.js', 'building-rest-apis-with-nodejs', 'REST APIs are a fundamental part of modern web development. This post covers best practices for building them.', 'A comprehensive guide to creating robust REST APIs.', 2, 2),
+    ('RPC vs REST vs GraphQL', 'rpc-vs-rest-vs-graphql', 'Understanding the differences between RPC, REST, and GraphQL can help you choose the right approach for your project.', 'Compare different API paradigms and their use cases.', 3, 5),
+    ('Database Design Principles', 'database-design-principles', 'Good database design is crucial for application performance and maintainability.', 'Essential principles for designing efficient databases.', 1, 4),
+    ('Modern Frontend Development', 'modern-frontend-development', 'Frontend development has evolved significantly with frameworks like React, Vue, and Angular.', 'Explore modern frontend development practices.', 2, 3)
 ON CONFLICT DO NOTHING;
 
 -- Insert post-category relationships

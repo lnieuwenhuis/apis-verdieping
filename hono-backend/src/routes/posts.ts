@@ -32,7 +32,12 @@ async function getPostWithRelations(postId: number): Promise<PostWithRelations |
   const post = await db.get('SELECT * FROM posts WHERE id = ?', [postId]);
   if (!post) return null;
 
-  const author = await db.get('SELECT * FROM authors WHERE id = ?', [post.author_id]);
+  // Align author source with actual DB schema (users table)
+  const author = await db.get(
+    `SELECT id, name, email, '' as bio, 'author' as role, created_at, updated_at
+     FROM users WHERE id = ?`,
+    [post.author_id]
+  );
   const categories = await db.all(`
     SELECT c.* FROM categories c
     JOIN post_categories pc ON c.id = pc.category_id
@@ -53,7 +58,12 @@ async function getPostsWithRelations(whereClause = '', params: any[] = []): Prom
 
   const postsWithRelations = await Promise.all(
     posts.map(async (post: any) => {
-      const author = await db.get('SELECT * FROM authors WHERE id = ?', [post.author_id]);
+      // Align author source with actual DB schema (users table)
+      const author = await db.get(
+        `SELECT id, name, email, '' as bio, 'author' as role, created_at, updated_at
+         FROM users WHERE id = ?`,
+        [post.author_id]
+      );
       const categories = await db.all(`
         SELECT c.* FROM categories c
         JOIN post_categories pc ON c.id = pc.category_id
@@ -74,7 +84,8 @@ async function getPostsWithRelations(whereClause = '', params: any[] = []): Prom
 // Get all posts
 posts.get('/posts', async (c) => {
   try {
-    const posts = await getPostsWithRelations('WHERE published = 1');
+    // Removed published filter to match DB schema (no published column)
+    const posts = await getPostsWithRelations();
     return c.json(posts);
   } catch (error) {
     console.error('Get posts error:', error);
@@ -110,11 +121,7 @@ posts.get('/post/:id', async (c) => {
       return c.json({ error: 'Post not found' }, 404);
     }
 
-    // Check if post is published or user is admin/author
-    const auth = getAuthContext(c);
-    if (!post.published && (!auth.user || (auth.user.role !== 'admin' && auth.user.id !== post.author_id))) {
-      return c.json({ error: 'Post not found' }, 404);
-    }
+    // Publication gating removed (no published column in DB)
 
     return c.json(post);
   } catch (error) {
@@ -138,11 +145,7 @@ posts.get('/postBySlug/:slug', async (c) => {
       return c.json({ error: 'Post not found' }, 404);
     }
 
-    // Check if post is published or user is admin/author
-    const auth = getAuthContext(c);
-    if (!postWithRelations.published && (!auth.user || (auth.user.role !== 'admin' && auth.user.id !== postWithRelations.author_id))) {
-      return c.json({ error: 'Post not found' }, 404);
-    }
+    // Publication gating removed (no published column in DB)
 
     return c.json(postWithRelations);
   } catch (error) {
@@ -159,7 +162,8 @@ posts.get('/postsByAuthor/:authorId', async (c) => {
       return c.json({ error: 'Invalid author ID' }, 400);
     }
 
-    const posts = await getPostsWithRelations('WHERE author_id = ? AND published = 1', [authorId]);
+    // Removed published filter to match DB schema
+    const posts = await getPostsWithRelations('WHERE author_id = ?', [authorId]);
     return c.json(posts);
   } catch (error) {
     console.error('Get posts by author error:', error);
