@@ -70,6 +70,7 @@ export const rpcGetPosts = async (): Promise<Post[]> => {
   const data = await handleRpcResponse(response);
   const list = Array.isArray(data) ? data : (data.posts ?? []);
   // Normalize to frontend Post type
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return list.map((raw: any) => ({
     id: String(raw.id),
     title: raw.title,
@@ -86,6 +87,7 @@ export const rpcGetPosts = async (): Promise<Post[]> => {
       email: raw.author.email ?? '',
       createdAt: raw.author.created_at ?? raw.author.createdAt ?? ''
     } : { id: '', name: '', email: '', createdAt: '' },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     categories: Array.isArray(raw.categories) ? raw.categories.map((c: any) => ({
       id: String(c.id),
       name: c.name,
@@ -117,6 +119,7 @@ export const rpcGetPost = async (slug: string): Promise<Post> => {
       email: raw.author.email ?? '',
       createdAt: raw.author.created_at ?? raw.author.createdAt ?? ''
     } : { id: '', name: '', email: '', createdAt: '' },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     categories: Array.isArray(raw.categories) ? raw.categories.map((c: any) => ({
       id: String(c.id),
       name: c.name,

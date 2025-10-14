@@ -60,6 +60,7 @@ export const restApi = {
     const data = await handleResponse(response);
     const list = Array.isArray(data) ? data : (data.posts ?? []);
     // Normalize to frontend Post type
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return list.map((raw: any) => ({
       id: String(raw.id),
       title: raw.title,
@@ -79,6 +80,7 @@ export const restApi = {
         id: '', name: '', email: '', createdAt: ''
       },
       // REST may return single category; wrap into categories[]
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       categories: Array.isArray(raw.categories) ? raw.categories.map((c: any) => ({
         id: String(c.id),
         name: c.name,
@@ -125,6 +127,7 @@ export const restApi = {
       } : {
         id: '', name: '', email: '', createdAt: ''
       },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       categories: Array.isArray(raw.categories) ? raw.categories.map((c: any) => ({
         id: String(c.id),
         name: c.name,
