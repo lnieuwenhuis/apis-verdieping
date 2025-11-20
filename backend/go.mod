@@ -5,7 +5,7 @@ go 1.24.5
 require (
 	github.com/99designs/gqlgen v0.17.78
 	github.com/vektah/gqlparser/v2 v2.5.30
-	golang.org/x/crypto v0.41.0
+	golang.org/x/crypto v0.45.0
 	gorm.io/driver/postgres v1.5.9
 	gorm.io/gorm v1.30.2
 )
@@ -23,7 +23,6 @@ require (
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
 	github.com/sosodev/duration v1.3.1 // indirect
-	golang.org/x/net v0.43.0 // indirect
-	golang.org/x/sync v0.16.0 // indirect
-	golang.org/x/text v0.28.0 // indirect
+	golang.org/x/sync v0.18.0 // indirect
+	golang.org/x/text v0.31.0 // indirect
 )
