@@ -14,7 +14,7 @@
   "license": "MIT",
   "dependencies": {
     "hono": "^4.9.9",
-    "@hono/node-server": "^1.19.5",
+    "@hono/node-server": "^1.19.13",
     "pg": "^8.11.3",
     "bcryptjs": "^2.4.3",
     "jsonwebtoken": "^9.0.2",
